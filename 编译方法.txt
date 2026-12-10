@@ -1,0 +1,38 @@
+Pulse 性能监视器 · 源码编译方法
+========================================
+
+【环境】
+Windows 10 / 11 64 位。
+需要系统自带的 .NET Framework 4.8（Windows 10 1903+ / Windows 11 已自带）。
+不需要安装 .NET SDK、Visual Studio、Python 或 Node.js。
+
+【文件说明】
+src\                     C# / WPF 源代码（TrayIcon.cs 负责系统托盘，TrayToast.cs 负责托盘提示，Icons.cs 读取真实应用图标，ThemeManager.cs 切换浅 / 深主题）
+assets\                  应用图标、图标生成脚本
+lib\                     Microsoft.Diagnostics.Tracing.TraceEvent.dll（MIT，读取 ETW 网络事件）
+docs\使用说明.txt        程序使用说明
+app.admin.manifest       管理员权限清单（正式版使用）
+app.asinvoker.manifest   普通权限清单
+build.ps1                一键编译脚本
+README.md                项目说明
+PRIVACY.md               隐私说明
+LICENSE                  本项目 MIT 许可证
+THIRD-PARTY-NOTICES.md   第三方组件许可
+
+【编译正式版（推荐，管理员权限）】
+在本目录空白处按住 Shift + 右键 →“在此处打开 PowerShell 窗口”，执行：
+
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Admin -OutputDir build
+
+生成：
+  build\PulseMonitor.exe
+
+【编译普通权限版】
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -OutputDir build
+
+普通权限版可以查看 CPU/内存/GPU，但“每个程序的网络流量”不可用。
+正式分发建议使用 -Admin 版本。
+
+【说明】
+编译脚本使用 Windows 自带的 csc.exe 和 .NET Framework 4.8 WPF 程序集，
+不依赖 NuGet 还原，lib 目录中已经包含 TraceEvent.dll。

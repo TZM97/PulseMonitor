@@ -1,0 +1,1105 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:PulseMonitor;assembly=PulseMonitor"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        x:Name="RootWindow"
+        Title="Pulse 性能监视器"
+        Width="1640" Height="920"
+        MinWidth="1240" MinHeight="700"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        ResizeMode="CanResize"
+        Background="{DynamicResource WindowBg}"
+        FontFamily="Segoe UI, Microsoft YaHei UI"
+        FontSize="12"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
+        RenderOptions.ClearTypeHint="Enabled"
+        RenderOptions.BitmapScalingMode="HighQuality"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="0" ResizeBorderThickness="6"
+                            GlassFrameThickness="0" CornerRadius="0"
+                            UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <!-- ============================================================
+             浅色主题（macOS 风格）。深色主题由 ThemeManager.cs 在运行时替换。
+             ============================================================ -->
+        <LinearGradientBrush x:Key="WindowBg" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#F8F9FC" Offset="0"/>
+            <GradientStop Color="#EBEFF7" Offset="1"/>
+        </LinearGradientBrush>
+        <RadialGradientBrush x:Key="AuroraBlue" GradientOrigin="0.5,0.5" Center="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+            <GradientStop Color="#2E0A84FF" Offset="0"/>
+            <GradientStop Color="#000A84FF" Offset="1"/>
+        </RadialGradientBrush>
+        <RadialGradientBrush x:Key="AuroraPurple" GradientOrigin="0.5,0.5" Center="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+            <GradientStop Color="#26AF52DE" Offset="0"/>
+            <GradientStop Color="#00AF52DE" Offset="1"/>
+        </RadialGradientBrush>
+
+        <SolidColorBrush x:Key="WindowBorder" Color="#D8DDE6"/>
+        <SolidColorBrush x:Key="CardBg" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="CardBgAlt" Color="#F5F6FA"/>
+        <SolidColorBrush x:Key="CardBorder" Color="#E6E8EF"/>
+        <SolidColorBrush x:Key="Hairline" Color="#E8EAF0"/>
+        <SolidColorBrush x:Key="TextPrimary" Color="#17181C"/>
+        <SolidColorBrush x:Key="TextSecondary" Color="#5E626B"/>
+        <SolidColorBrush x:Key="TextTertiary" Color="#8B8F98"/>
+        <SolidColorBrush x:Key="TextQuaternary" Color="#AEB2BA"/>
+        <SolidColorBrush x:Key="Accent" Color="#0A84FF"/>
+        <SolidColorBrush x:Key="AccentSoft" Color="#E7F1FF"/>
+        <SolidColorBrush x:Key="Purple" Color="#AF52DE"/>
+        <SolidColorBrush x:Key="PurpleSoft" Color="#F7ECFD"/>
+        <SolidColorBrush x:Key="Teal" Color="#30B0C7"/>
+        <SolidColorBrush x:Key="TealSoft" Color="#E6F6FA"/>
+        <SolidColorBrush x:Key="Green" Color="#34C759"/>
+        <SolidColorBrush x:Key="GreenSoft" Color="#E8F8EC"/>
+        <SolidColorBrush x:Key="Orange" Color="#FF9F0A"/>
+        <SolidColorBrush x:Key="OrangeSoft" Color="#FFF3E0"/>
+        <SolidColorBrush x:Key="Red" Color="#FF453A"/>
+        <SolidColorBrush x:Key="RedSoft" Color="#FFECE9"/>
+        <SolidColorBrush x:Key="Pink" Color="#FF375F"/>
+        <SolidColorBrush x:Key="PinkSoft" Color="#FFEDF1"/>
+        <SolidColorBrush x:Key="FieldBg" Color="#F1F2F6"/>
+        <SolidColorBrush x:Key="FieldBorder" Color="#E2E4EB"/>
+        <SolidColorBrush x:Key="Hover" Color="#F4F5F8"/>
+        <SolidColorBrush x:Key="Selected" Color="#E8F1FF"/>
+        <SolidColorBrush x:Key="RingTrack" Color="#EDEFF4"/>
+        <SolidColorBrush x:Key="ChipBg" Color="#F2F3F7"/>
+        <SolidColorBrush x:Key="ToolbarIcon" Color="#6E727C"/>
+        <SolidColorBrush x:Key="ToolbarHover" Color="#E8E9EF"/>
+        <SolidColorBrush x:Key="TrafficRing" Color="#33000000"/>
+        <SolidColorBrush x:Key="TableHeaderText" Color="#8A8D96"/>
+        <SolidColorBrush x:Key="ScrollThumb" Color="#C8CCD5"/>
+        <SolidColorBrush x:Key="WarningBg" Color="#FFF7E3"/>
+        <SolidColorBrush x:Key="WarningBorder" Color="#F2DCA9"/>
+        <SolidColorBrush x:Key="WarningText" Color="#8A5B0A"/>
+        <SolidColorBrush x:Key="BadgeOkBg" Color="#E9F8EE"/>
+        <SolidColorBrush x:Key="BadgeOkBorder" Color="#C9EED3"/>
+        <SolidColorBrush x:Key="BadgeOkText" Color="#1C7C3B"/>
+        <SolidColorBrush x:Key="BadgeWarnBg" Color="#FFF4E2"/>
+        <SolidColorBrush x:Key="BadgeWarnBorder" Color="#F5DFB5"/>
+        <SolidColorBrush x:Key="BadgeWarnText" Color="#9A6600"/>
+        <SolidColorBrush x:Key="StatusOk" Color="#34C759"/>
+        <SolidColorBrush x:Key="StatusWarn" Color="#FF9F0A"/>
+
+        <!-- ============================ 窗口按钮（Windows 风格，右上角） ============================ -->
+        <Style x:Key="CaptionButton" TargetType="{x:Type Button}">
+            <Setter Property="Width" Value="46"/>
+            <Setter Property="Height" Value="60"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ToolbarHover}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                            </Trigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsMouseOver" Value="True"/>
+                                    <Condition Property="Tag" Value="close"/>
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="Bd" Property="Background" Value="#E81123"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </MultiTrigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.78"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="IconButton" TargetType="{x:Type Button}">
+            <Setter Property="Width" Value="28"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource ToolbarIcon}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="7">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ToolbarHover}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.7"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PrimaryButton" TargetType="{x:Type Button}">
+            <Setter Property="Background" Value="{DynamicResource Accent}"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="13,7"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="7"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.88"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.72"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ============================ 卡片与文字 ============================ -->
+        <Style x:Key="Card" TargetType="{x:Type Border}">
+            <Setter Property="Background" Value="{DynamicResource CardBg}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="16"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+        </Style>
+
+        <Style x:Key="CardTitle" TargetType="{x:Type TextBlock}">
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="MetricLabel" TargetType="{x:Type TextBlock}">
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="MutedSmall" TargetType="{x:Type TextBlock}">
+            <Setter Property="Foreground" Value="{DynamicResource TextTertiary}"/>
+            <Setter Property="FontSize" Value="10.5"/>
+        </Style>
+
+        <Style x:Key="CellText" TargetType="{x:Type TextBlock}">
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            <Setter Property="FontSize" Value="12.2"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <!-- ============================ 滚动条 ============================ -->
+        <Style TargetType="{x:Type ScrollBar}">
+            <Setter Property="Width" Value="9"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ScrollBar}">
+                        <Grid Background="Transparent">
+                            <Track x:Name="PART_Track" Orientation="{TemplateBinding Orientation}"
+                                   IsDirectionReversed="True">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0" Focusable="False"/>
+                                </Track.DecreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="{x:Type Thumb}">
+                                                <Border Background="{DynamicResource ScrollThumb}" CornerRadius="4"
+                                                        Margin="2,2"/>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0" Focusable="False"/>
+                                </Track.IncreaseRepeatButton>
+                            </Track>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Orientation" Value="Horizontal">
+                                <Setter TargetName="PART_Track" Property="IsDirectionReversed" Value="False"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="Orientation" Value="Horizontal">
+                    <Setter Property="Height" Value="9"/>
+                    <Setter Property="Width" Value="Auto"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- ============================ 进程表格 ============================ -->
+        <Style x:Key="GridHeader" TargetType="{x:Type DataGridColumnHeader}">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource TableHeaderText}"/>
+            <Setter Property="FontSize" Value="10.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="8,0"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Hairline}"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type DataGridColumnHeader}">
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <ContentPresenter VerticalAlignment="Center"
+                                                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+                                <Path x:Name="SortArrowDown" Grid.Column="1" Data="M 0,0 L 4,4 L 8,0"
+                                      Stroke="{DynamicResource Accent}" StrokeThickness="1.3"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                      Margin="5,2,0,0" VerticalAlignment="Center" Visibility="Collapsed"/>
+                                <Path x:Name="SortArrowUp" Grid.Column="1" Data="M 0,4 L 4,0 L 8,4"
+                                      Stroke="{DynamicResource Accent}" StrokeThickness="1.3"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                      Margin="5,2,0,0" VerticalAlignment="Center" Visibility="Collapsed"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="SortDirection" Value="Ascending">
+                                <Setter TargetName="SortArrowUp" Property="Visibility" Value="Visible"/>
+                                <Setter TargetName="SortArrowDown" Property="Visibility" Value="Collapsed"/>
+                            </Trigger>
+                            <Trigger Property="SortDirection" Value="Descending">
+                                <Setter TargetName="SortArrowDown" Property="Visibility" Value="Visible"/>
+                                <Setter TargetName="SortArrowUp" Property="Visibility" Value="Collapsed"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="GridRow" TargetType="{x:Type DataGridRow}">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            <Setter Property="Height" Value="44"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource Hover}"/>
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource Selected}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="GridCell" TargetType="{x:Type DataGridCell}">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="6,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type DataGridCell}">
+                        <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="Transparent"/>
+                    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style TargetType="{x:Type DataGrid}">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="RowBackground" Value="Transparent"/>
+            <Setter Property="AlternatingRowBackground" Value="Transparent"/>
+            <Setter Property="HorizontalGridLinesBrush" Value="Transparent"/>
+            <Setter Property="VerticalGridLinesBrush" Value="Transparent"/>
+            <Setter Property="HeadersVisibility" Value="Column"/>
+            <Setter Property="ColumnHeaderStyle" Value="{StaticResource GridHeader}"/>
+            <Setter Property="RowStyle" Value="{StaticResource GridRow}"/>
+            <Setter Property="CellStyle" Value="{StaticResource GridCell}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+
+        <Style TargetType="{x:Type ToolTip}">
+            <Setter Property="Background" Value="{DynamicResource CardBg}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="9,6"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ToolTip}">
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Border Background="{DynamicResource WindowBg}" BorderBrush="{DynamicResource WindowBorder}" BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="60"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="36"/>
+            </Grid.RowDefinitions>
+
+            <!-- 背景光晕（macOS 壁纸感的柔和渐变） -->
+            <Grid Grid.Row="0" Grid.RowSpan="3" ClipToBounds="True" IsHitTestVisible="False">
+                <Ellipse Width="820" Height="820" HorizontalAlignment="Right" VerticalAlignment="Top"
+                         Margin="0,-430,-260,0" Fill="{DynamicResource AuroraBlue}"/>
+                <Ellipse Width="720" Height="720" HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                         Margin="-300,0,0,-360" Fill="{DynamicResource AuroraPurple}"/>
+            </Grid>
+
+            <!-- ============================ 标题栏 ============================ -->
+            <Grid Grid.Row="0" x:Name="TitleBar" Background="Transparent">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 居中标题 -->
+                <StackPanel Grid.Column="0" Grid.ColumnSpan="3" Panel.ZIndex="1" Orientation="Horizontal"
+                            HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                    <Border Width="26" Height="26" CornerRadius="8">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#3D9BFF" Offset="0"/>
+                                <GradientStop Color="#5E5CE6" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Viewbox Width="18" Height="18">
+                            <Canvas Width="24" Height="24">
+                                <Path Data="M 2,12 L 5.5,12 L 7.5,6.5 L 10.5,18 L 13,9 L 15.5,12 L 22,12"
+                                      Stroke="#FFFFFF" StrokeThickness="2" StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                            </Canvas>
+                        </Viewbox>
+                    </Border>
+                    <TextBlock Text="Pulse" FontSize="13" FontWeight="SemiBold" Margin="9,0,0,0"
+                               Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                    <TextBlock Text="性能监视器" FontSize="12" Margin="6,0,0,0"
+                               Foreground="{DynamicResource TextTertiary}" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <!-- 右侧状态与工具 -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
+                    <Border x:Name="AdminBadge" Background="{DynamicResource BadgeOkBg}"
+                            BorderBrush="{DynamicResource BadgeOkBorder}" BorderThickness="1"
+                            CornerRadius="9" Padding="9,4" Margin="0,0,8,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock x:Name="AdminBadgeIcon" Text="&#xE72E;" FontFamily="Segoe MDL2 Assets"
+                                       FontSize="9.5" Foreground="{DynamicResource BadgeOkText}"
+                                       VerticalAlignment="Center"/>
+                            <TextBlock x:Name="AdminBadgeText" Text="管理员" FontSize="10"
+                                       Foreground="{DynamicResource BadgeOkText}" Margin="4,0,0,0"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{DynamicResource ChipBg}" CornerRadius="9" Padding="9,4" Margin="0,0,6,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse x:Name="RealtimeDot" Width="6" Height="6" Fill="{DynamicResource StatusOk}"
+                                     VerticalAlignment="Center"/>
+                            <TextBlock x:Name="RealtimeText" Text="实时" FontSize="10"
+                                       Foreground="{DynamicResource TextSecondary}"
+                                       Margin="5,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                    <Button x:Name="ThemeButton" Style="{StaticResource IconButton}" Content="&#xE708;"
+                            ToolTip="切换到深色外观" Margin="2,0"/>
+                    <Button x:Name="PinButton" Style="{StaticResource IconButton}" Content="&#xE718;"
+                            ToolTip="窗口置顶" Margin="2,0,0,0"/>
+                </StackPanel>
+
+                <!-- Windows 风格窗口按钮 -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top">
+                    <Button x:Name="MinimizeButton" Style="{StaticResource CaptionButton}" Content="&#xE921;"
+                            ToolTip="最小化"/>
+                    <Button x:Name="MaximizeButton" Style="{StaticResource CaptionButton}" Content="&#xE922;"
+                            ToolTip="最大化窗口"/>
+                    <Button x:Name="CloseButton" Style="{StaticResource CaptionButton}" Content="&#xE8BB;"
+                            Tag="close" ToolTip="关闭到系统托盘（右键托盘图标可退出）"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- 权限提示 -->
+            <Border x:Name="WarningBanner" Grid.Row="1" Margin="20,0,20,12" Background="{DynamicResource WarningBg}"
+                    BorderBrush="{DynamicResource WarningBorder}" BorderThickness="1" CornerRadius="11" Padding="13,9"
+                    Visibility="Collapsed">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="&#xE7BA;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                                   Foreground="{DynamicResource Orange}" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="WarningText" Text="每程序流量需要管理员权限" FontSize="11.5"
+                                   Foreground="{DynamicResource WarningText}" Margin="8,0,0,0"
+                                   VerticalAlignment="Center" TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <Button x:Name="RelaunchButton" Grid.Column="1" Content="以管理员身份重启"
+                            Style="{StaticResource PrimaryButton}" Margin="14,0,0,0"/>
+                </Grid>
+            </Border>
+
+            <!-- ============================ 主内容 ============================ -->
+            <Grid Grid.Row="2" Margin="20,2,20,14">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="172"/>
+                    <RowDefinition Height="14"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- 概览卡片 -->
+                <Grid Grid.Row="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- CPU -->
+                    <Border Grid.Column="0" Style="{StaticResource Card}" Padding="16,14,16,12">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid>
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="7" Height="7" Fill="{DynamicResource Accent}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="CPU" Style="{StaticResource MetricLabel}" Margin="8,0,0,0"/>
+                                </StackPanel>
+                                <TextBlock Text="处理器" FontSize="10.5" Foreground="{DynamicResource TextTertiary}"
+                                           HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                            </Grid>
+                            <Grid Grid.Row="1" Margin="0,4,0,2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="70"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <local:RingGauge x:Name="CpuRing" Width="66" Height="66" ShowText="False"
+                                                 Accent="#0A84FF" Track="{DynamicResource RingTrack}"
+                                                 HorizontalAlignment="Left"/>
+                                <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding CpuPercentText}" FontSize="30" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextPrimary}" Margin="0,-3,0,0"/>
+                                    <TextBlock Text="{Binding CpuDetail}" FontSize="10.8"
+                                               Foreground="{DynamicResource TextSecondary}"
+                                               TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Grid>
+                            <local:Sparkline x:Name="CpuSpark" Grid.Row="2" Height="30" Accent="#0A84FF"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- GPU -->
+                    <Border Grid.Column="2" Style="{StaticResource Card}" Padding="16,14,16,12">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid>
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="7" Height="7" Fill="{DynamicResource Purple}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="GPU" Style="{StaticResource MetricLabel}" Margin="8,0,0,0"/>
+                                </StackPanel>
+                                <TextBlock Text="图形处理器" FontSize="10.5" Foreground="{DynamicResource TextTertiary}"
+                                           HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                            </Grid>
+                            <Grid Grid.Row="1" Margin="0,4,0,2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="70"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <local:RingGauge x:Name="GpuRing" Width="66" Height="66" ShowText="False"
+                                                 Accent="#AF52DE" Track="{DynamicResource RingTrack}"
+                                                 HorizontalAlignment="Left"/>
+                                <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding GpuPercentText}" FontSize="30" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextPrimary}" Margin="0,-3,0,0"/>
+                                    <TextBlock Text="{Binding GpuDetail}" FontSize="10.8"
+                                               Foreground="{DynamicResource TextSecondary}"
+                                               TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Grid>
+                            <local:Sparkline x:Name="GpuSpark" Grid.Row="2" Height="30" Accent="#AF52DE"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- 内存 -->
+                    <Border Grid.Column="4" Style="{StaticResource Card}" Padding="16,14,16,12">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid>
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="7" Height="7" Fill="{DynamicResource Teal}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="内存" Style="{StaticResource MetricLabel}" Margin="8,0,0,0"/>
+                                </StackPanel>
+                                <TextBlock Text="物理内存" FontSize="10.5" Foreground="{DynamicResource TextTertiary}"
+                                           HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                            </Grid>
+                            <Grid Grid.Row="1" Margin="0,4,0,2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="70"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <local:RingGauge x:Name="RamRing" Width="66" Height="66" ShowText="False"
+                                                 Accent="#30B0C7" Track="{DynamicResource RingTrack}"
+                                                 HorizontalAlignment="Left"/>
+                                <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding RamPercentText}" FontSize="30" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextPrimary}" Margin="0,-3,0,0"/>
+                                    <TextBlock Text="{Binding RamDetail}" FontSize="10.8"
+                                               Foreground="{DynamicResource TextSecondary}"
+                                               TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Grid>
+                            <local:Sparkline x:Name="RamSpark" Grid.Row="2" Height="30" Accent="#30B0C7"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- 网络 -->
+                    <Border Grid.Column="6" Style="{StaticResource Card}" Padding="16,14,16,12"
+                            ToolTip="{Binding NetworkTooltip}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid>
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="7" Height="7" Fill="{DynamicResource Green}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="网络" Style="{StaticResource MetricLabel}" Margin="8,0,0,0"/>
+                                </StackPanel>
+                                <TextBlock Text="实时速率" FontSize="10.5" Foreground="{DynamicResource TextTertiary}"
+                                           HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                            </Grid>
+                            <Grid Grid.Row="1" Margin="0,7,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="↓ 下载" FontSize="10.5" Foreground="{DynamicResource Green}"/>
+                                    <TextBlock Text="{Binding DownloadText}" FontSize="24" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextPrimary}" Margin="0,1,0,0"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="↑ 上传" FontSize="10.5" Foreground="{DynamicResource Accent}"/>
+                                    <TextBlock Text="{Binding UploadText}" FontSize="24" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextPrimary}" Margin="0,1,0,0"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Grid>
+                            <Grid Grid.Row="2">
+                                <TextBlock Text="{Binding NetworkDetail}" FontSize="10.5"
+                                           Foreground="{DynamicResource TextSecondary}"
+                                           TextTrimming="CharacterEllipsis" VerticalAlignment="Bottom"
+                                           Margin="0,0,82,0"/>
+                                <local:Sparkline x:Name="NetSpark" Width="76" Height="22" HorizontalAlignment="Right"
+                                                 VerticalAlignment="Bottom" Accent="#34C759" Margin="0,0,0,1"/>
+                            </Grid>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- 进程 + 侧栏 -->
+                <Grid Grid.Row="2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="14"/>
+                        <ColumnDefinition Width="336"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- 进程卡片 -->
+                    <Border Grid.Column="0" Style="{StaticResource Card}" Padding="0">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="62"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0" Margin="18,0,16,0">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="进程" FontSize="16" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                                    <Border Background="{DynamicResource ChipBg}" CornerRadius="8" Padding="8,2.5"
+                                            Margin="9,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding ProcessCountText}" FontSize="10.5"
+                                                   Foreground="{DynamicResource TextSecondary}"/>
+                                    </Border>
+                                    <TextBlock Text="按内存排序" FontSize="10.5" Foreground="{DynamicResource TextTertiary}"
+                                               VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                </StackPanel>
+
+                                <!-- 搜索框 -->
+                                <Border HorizontalAlignment="Right" VerticalAlignment="Center" Width="246" Height="32"
+                                        Background="{DynamicResource FieldBg}" BorderBrush="{DynamicResource FieldBorder}"
+                                        BorderThickness="1" CornerRadius="9">
+                                    <Grid>
+                                        <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="12"
+                                                   Foreground="{DynamicResource TextTertiary}"
+                                                   VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                        <TextBox x:Name="SearchBox" Background="Transparent" BorderThickness="0"
+                                                 Foreground="{DynamicResource TextPrimary}"
+                                                 CaretBrush="{DynamicResource Accent}"
+                                                 FontSize="12" Padding="28,0,8,0"
+                                                 VerticalContentAlignment="Center"/>
+                                        <TextBlock x:Name="SearchPlaceholder" Text="搜索进程 / PID" FontSize="12"
+                                                   Foreground="{DynamicResource TextTertiary}"
+                                                   VerticalAlignment="Center" Margin="28,0,0,0"
+                                                   IsHitTestVisible="False"/>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+
+                            <DataGrid x:Name="ProcessGrid" Grid.Row="1"
+                                      ItemsSource="{Binding ProcessesView}"
+                                      AutoGenerateColumns="False" IsReadOnly="True"
+                                      CanUserAddRows="False" CanUserResizeRows="False"
+                                      CanUserReorderColumns="False" CanUserResizeColumns="True"
+                                      SelectionMode="Single" SelectionUnit="FullRow"
+                                      HeadersVisibility="Column" GridLinesVisibility="None"
+                                      RowHeaderWidth="0" RowHeight="44" ColumnHeaderHeight="32"
+                                      EnableRowVirtualization="True"
+                                      VirtualizingPanel.IsVirtualizing="True"
+                                      VirtualizingPanel.VirtualizationMode="Recycling"
+                                      ScrollViewer.CanContentScroll="True"
+                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                      ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                      BorderThickness="0" Background="Transparent" Margin="0,0,0,6">
+                                <DataGrid.Columns>
+                                    <DataGridTemplateColumn Header="进程" SortMemberPath="Name" Width="2.3*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Grid ToolTip="{Binding Path}">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="30"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Grid Width="24" Height="24" VerticalAlignment="Center">
+                                                        <Border x:Name="FallbackTile" Width="23" Height="23" CornerRadius="7"
+                                                                Background="{Binding IconBrush}">
+                                                            <TextBlock Text="{Binding Initial}" FontSize="11" FontWeight="Bold"
+                                                                       Foreground="White" HorizontalAlignment="Center"
+                                                                       VerticalAlignment="Center"/>
+                                                        </Border>
+                                                        <Image x:Name="LogoImage" Source="{Binding Icon}" Width="22" Height="22"
+                                                               Stretch="Uniform" Visibility="Collapsed"
+                                                               RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                    </Grid>
+                                                    <TextBlock Grid.Column="1" Text="{Binding Name}" Margin="3,0,0,0"
+                                                               Style="{StaticResource CellText}"
+                                                               TextTrimming="CharacterEllipsis"
+                                                               ToolTip="{Binding Name}"/>
+                                                </Grid>
+                                                <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding HasIcon}" Value="True">
+                                                        <Setter TargetName="LogoImage" Property="Visibility" Value="Visible"/>
+                                                        <Setter TargetName="FallbackTile" Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </DataTemplate.Triggers>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+
+                                    <DataGridTextColumn Header="PID" Binding="{Binding Pid}" SortMemberPath="Pid" Width="62">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="{x:Type TextBlock}">
+                                                <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+                                                <Setter Property="FontSize" Value="10.8"/>
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+
+                                    <DataGridTemplateColumn Header="CPU" SortMemberPath="Cpu" Width="90">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <local:UsageBar Value="{Binding Cpu}" Text="{Binding CpuText}"
+                                                                Accent="#0A84FF" Height="22"
+                                                                Track="{DynamicResource RingTrack}"
+                                                                TextBrush="{DynamicResource TextSecondary}"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+
+                                    <DataGridTemplateColumn Header="GPU" SortMemberPath="Gpu" Width="90">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <local:UsageBar Value="{Binding Gpu}" Text="{Binding GpuText}"
+                                                                Accent="#AF52DE" Height="22"
+                                                                Track="{DynamicResource RingTrack}"
+                                                                TextBrush="{DynamicResource TextSecondary}"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+
+                                    <DataGridTemplateColumn Header="内存" SortMemberPath="MemoryMB" Width="116">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <local:UsageBar Value="{Binding MemoryPercent}" Text="{Binding MemoryText}"
+                                                                Accent="#30B0C7" Height="22"
+                                                                Track="{DynamicResource RingTrack}"
+                                                                TextBrush="{DynamicResource TextSecondary}"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+
+                                    <DataGridTextColumn Header="占比" Binding="{Binding MemoryPercentText}"
+                                                        SortMemberPath="MemoryPercent" Width="66">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="{x:Type TextBlock}">
+                                                <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+                                                <Setter Property="FontSize" Value="10.8"/>
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+
+                                    <DataGridTemplateColumn Header="下载" SortMemberPath="DownRate" Width="96">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <TextBlock Text="↓" FontSize="12" Foreground="{DynamicResource Green}"
+                                                               Margin="0,0,3,0"/>
+                                                    <TextBlock Text="{Binding DownText}" FontSize="11.5"
+                                                               Foreground="{DynamicResource TextSecondary}"
+                                                               TextTrimming="CharacterEllipsis"/>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+
+                                    <DataGridTemplateColumn Header="上传" SortMemberPath="UpRate" Width="96">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <TextBlock Text="↑" FontSize="12" Foreground="{DynamicResource Accent}"
+                                                               Margin="0,0,3,0"/>
+                                                    <TextBlock Text="{Binding UpText}" FontSize="11.5"
+                                                               Foreground="{DynamicResource TextSecondary}"
+                                                               TextTrimming="CharacterEllipsis"/>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+
+                                    <DataGridTemplateColumn Header="状态" SortMemberPath="Status" Width="74">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Ellipse Width="5.5" Height="5.5" Fill="{Binding StatusBrush}"
+                                                             Margin="0,0,5,0"/>
+                                                    <TextBlock Text="{Binding Status}" FontSize="11.5"
+                                                               Foreground="{DynamicResource TextSecondary}"/>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </Border>
+
+                    <!-- 侧栏 -->
+                    <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                    <Grid MinHeight="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="14"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- 外设 -->
+                        <Border Grid.Row="0" Style="{StaticResource Card}" Padding="16,14,16,13">
+                            <StackPanel>
+                                <Grid>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse Width="7" Height="7" Fill="{DynamicResource Purple}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="外设电量" Style="{StaticResource CardTitle}" Margin="8,0,0,0"/>
+                                    </StackPanel>
+                                    <TextBlock Text="无线优先" FontSize="10" Foreground="{DynamicResource TextTertiary}"
+                                               HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
+                                <TextBlock Text="自动识别蓝牙 / 2.4G 接收器 / 有线连接" FontSize="10"
+                                           Foreground="{DynamicResource TextTertiary}" Margin="0,4,0,0"
+                                           TextWrapping="Wrap"/>
+
+                                <!-- 键盘 -->
+                                <Border Background="{DynamicResource CardBgAlt}" BorderBrush="{DynamicResource CardBorder}"
+                                        BorderThickness="1" CornerRadius="12" Padding="11,9" Margin="0,10,0,0">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="30"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Border Width="27" Height="27" CornerRadius="8" Background="{DynamicResource AccentSoft}">
+                                                <TextBlock Text="{Binding Keyboard.Glyph}" FontFamily="Segoe MDL2 Assets"
+                                                           FontSize="13" Foreground="{DynamicResource Accent}"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Keyboard.Name}" FontSize="11.5" FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource TextPrimary}"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding Keyboard.Connection}" FontSize="9.5"
+                                                           Foreground="{Binding Keyboard.ConnectionBrush}" Margin="0,1,0,0"/>
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="2" Text="{Binding Keyboard.BatteryText}" FontSize="20"
+                                                       FontWeight="SemiBold" Foreground="{Binding Keyboard.BatteryBrush}"
+                                                       VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <local:UsageBar Grid.Row="1" Value="{Binding Keyboard.BatteryPercent}" Text=""
+                                                        Accent="{Binding Keyboard.BatteryBrush}" Height="5"
+                                                        Track="{DynamicResource RingTrack}" Margin="0,7,0,0"/>
+                                        <Grid Grid.Row="2" Margin="0,5,0,0">
+                                            <TextBlock Text="{Binding Keyboard.StatusText}" FontSize="9.5"
+                                                       Foreground="{DynamicResource TextTertiary}"/>
+                                            <TextBlock Text="{Binding Keyboard.ConnectionDetail}" FontSize="9.5"
+                                                       Foreground="{DynamicResource TextQuaternary}" HorizontalAlignment="Right"/>
+                                        </Grid>
+                                    </Grid>
+                                </Border>
+
+                                <!-- 鼠标 -->
+                                <Border Background="{DynamicResource CardBgAlt}" BorderBrush="{DynamicResource CardBorder}"
+                                        BorderThickness="1" CornerRadius="12" Padding="11,9" Margin="0,8,0,0">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="30"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Border Width="27" Height="27" CornerRadius="8" Background="{DynamicResource PurpleSoft}">
+                                                <TextBlock Text="{Binding Mouse.Glyph}" FontFamily="Segoe MDL2 Assets"
+                                                           FontSize="13" Foreground="{DynamicResource Purple}"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Mouse.Name}" FontSize="11.5" FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource TextPrimary}"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding Mouse.Connection}" FontSize="9.5"
+                                                           Foreground="{Binding Mouse.ConnectionBrush}" Margin="0,1,0,0"/>
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="2" Text="{Binding Mouse.BatteryText}" FontSize="20"
+                                                       FontWeight="SemiBold" Foreground="{Binding Mouse.BatteryBrush}"
+                                                       VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <local:UsageBar Grid.Row="1" Value="{Binding Mouse.BatteryPercent}" Text=""
+                                                        Accent="{Binding Mouse.BatteryBrush}" Height="5"
+                                                        Track="{DynamicResource RingTrack}" Margin="0,7,0,0"/>
+                                        <Grid Grid.Row="2" Margin="0,5,0,0">
+                                            <TextBlock Text="{Binding Mouse.StatusText}" FontSize="9.5"
+                                                       Foreground="{DynamicResource TextTertiary}"/>
+                                            <TextBlock Text="{Binding Mouse.ConnectionDetail}" FontSize="9.5"
+                                                       Foreground="{DynamicResource TextQuaternary}" HorizontalAlignment="Right"/>
+                                        </Grid>
+                                    </Grid>
+                                </Border>
+
+                                <TextBlock Text="提示：蓝牙电量由 Windows 提供；罗技无线设备支持 HID++ 电量读取。"
+                                           FontSize="9.5" Foreground="{DynamicResource TextTertiary}"
+                                           TextWrapping="Wrap" Margin="0,9,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 系统信息 -->
+                        <Border Grid.Row="2" Style="{StaticResource Card}" Padding="16,14,16,13" MinHeight="248">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <Grid>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse Width="7" Height="7" Fill="{DynamicResource Teal}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="系统信息" Style="{StaticResource CardTitle}" Margin="8,0,0,0"/>
+                                    </StackPanel>
+                                    <TextBlock Text="本机" FontSize="10" Foreground="{DynamicResource TextTertiary}"
+                                               HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
+                                <Grid Grid.Row="1" Margin="0,12,0,0" VerticalAlignment="Top">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="62"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock Grid.Row="0" Text="操作系统" Style="{StaticResource MutedSmall}" Margin="0,0,0,9"/>
+                                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding OsName}" FontSize="10.8"
+                                               Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,0,0,9"/>
+
+                                    <TextBlock Grid.Row="1" Text="处理器" Style="{StaticResource MutedSmall}" Margin="0,0,0,9"/>
+                                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding CpuName}" FontSize="10.8"
+                                               Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,0,0,9"/>
+
+                                    <TextBlock Grid.Row="2" Text="显卡" Style="{StaticResource MutedSmall}" Margin="0,0,0,9"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding GpuName}" FontSize="10.8"
+                                               Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,0,0,9"/>
+
+                                    <TextBlock Grid.Row="3" Text="物理内存" Style="{StaticResource MutedSmall}" Margin="0,0,0,9"/>
+                                    <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding RamTotalText}" FontSize="10.8"
+                                               Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,9"/>
+
+                                    <TextBlock Grid.Row="4" Text="运行时间" Style="{StaticResource MutedSmall}" Margin="0,0,0,9"/>
+                                    <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Uptime}" FontSize="10.8"
+                                               Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,9"/>
+
+                                    <TextBlock Grid.Row="5" Text="数据源" Style="{StaticResource MutedSmall}"/>
+                                    <TextBlock Grid.Row="5" Grid.Column="1" Text="PDH · ETW · HID / PnP · 关闭时保存 PulseData"
+                                               FontSize="9.5" Foreground="{DynamicResource TextTertiary}" TextWrapping="Wrap"/>
+                                </Grid>
+                                <StackPanel Grid.Row="2" Margin="0,10,0,0">
+                                    <Border Height="1" Background="{DynamicResource Hairline}"/>
+                                    <Grid Margin="0,10,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="累计下载" Style="{StaticResource MutedSmall}"/>
+                                            <TextBlock Text="{Binding TotalDownText}" FontSize="14" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource Green}" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" HorizontalAlignment="Right">
+                                            <TextBlock Text="累计上传" Style="{StaticResource MutedSmall}"
+                                                       HorizontalAlignment="Right"/>
+                                            <TextBlock Text="{Binding TotalUpText}" FontSize="14" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource Accent}" Margin="0,2,0,0"
+                                                       HorizontalAlignment="Right"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                    </ScrollViewer>
+                </Grid>
+            </Grid>
+
+            <!-- ============================ 状态栏 ============================ -->
+            <Border Grid.Row="3" BorderBrush="{DynamicResource Hairline}" BorderThickness="0,1,0,0">
+                <Grid Margin="20,0">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse x:Name="StatusDot" Width="6" Height="6" Fill="{DynamicResource StatusOk}"
+                                 VerticalAlignment="Center"/>
+                        <TextBlock x:Name="StatusLabel" Text="实时监控中" FontSize="10"
+                                   Foreground="{DynamicResource TextSecondary}" Margin="6,0,0,0"
+                                   VerticalAlignment="Center"/>
+                        <TextBlock Text="·" FontSize="10" Foreground="{DynamicResource TextQuaternary}"
+                                   Margin="7,0,0,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding LastUpdatedText}" FontSize="10"
+                                   Foreground="{DynamicResource TextTertiary}" Margin="7,0,0,0"
+                                   VerticalAlignment="Center"/>
+                        <TextBlock Text="·" FontSize="10" Foreground="{DynamicResource TextQuaternary}"
+                                   Margin="7,0,0,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="核心 1 秒 · 进程 2 秒" FontSize="10"
+                                   Foreground="{DynamicResource TextTertiary}" Margin="7,0,0,0"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <TextBlock Text="Pulse 2.0" FontSize="10" Foreground="{DynamicResource TextTertiary}"/>
+                        <TextBlock Text="·" FontSize="10" Foreground="{DynamicResource TextQuaternary}"
+                                   Margin="7,0,0,0"/>
+                        <TextBlock Text="数据仅在本机处理" FontSize="10" Foreground="{DynamicResource TextTertiary}"
+                                   Margin="7,0,0,0"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>
